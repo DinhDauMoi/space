@@ -2,13 +2,434 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Me — Kho lưu trữ</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycby4MbQ2I6Cp4N3AI9o06bnAQLLIDP1T1xK9N4oXafYVquuFtuvZnSd4nz-f3XwY07fo/exec?authuser=6">
-<script>location.replace("https://script.google.com/macros/s/AKfycby4MbQ2I6Cp4N3AI9o06bnAQLLIDP1T1xK9N4oXafYVquuFtuvZnSd4nz-f3XwY07fo/exec?authuser=6");</script>
-<style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0d0f14;color:#eef1f6;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px;text-align:center} a{color:#a78bfa}</style>
+<style>
+  :root{
+    --bg:#0d0f14; --card:#161a22; --card2:#1d222d; --line:#262c38;
+    --text:#eef1f6; --muted:#9aa3b2; --accent:#8b5cf6; --accent2:#a78bfa;
+    --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  body{min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 14px 60px}
+  h1{font-size:26px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  input[type=text],input[type=password],input[type=search]{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card2);color:var(--text);font-size:16px;outline:none}
+  input:focus{border-color:var(--accent)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font-size:15px;
+    font-weight:600;cursor:pointer;background:var(--accent);color:#fff;width:100%}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);width:auto;padding:9px 14px;font-size:14px}
+  .btn.danger{background:#3a1d1d;color:#fca5a5;border:1px solid #5b2323}
+  .btn:disabled{opacity:.55;cursor:default}
+  .err{display:none;background:#3a1d1d;border:1px solid #5b2323;color:#fca5a5;
+    border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+  .ok{display:none;background:#12351f;border:1px solid #1d5c33;color:#86efac;
+    border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+  /* login */
+  .login-wrap{min-height:90vh;display:flex;align-items:center;justify-content:center}
+  .login-card{width:100%;max-width:380px}
+  .logo{font-size:44px;font-weight:800;text-align:center;
+    background:linear-gradient(135deg,#a78bfa,#22d3ee);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo-sub{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 22px}
+  /* header app */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .topbar .brand{font-size:24px;font-weight:800}
+  .topbar .brand span{background:linear-gradient(135deg,#a78bfa,#22d3ee);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .top-actions{display:flex;gap:8px}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar input[type=search]{flex:1;min-width:160px}
+  .drop{border:2px dashed #333c4d;border-radius:var(--radius);padding:22px 14px;text-align:center;
+    color:var(--muted);font-size:15px;cursor:pointer;margin-bottom:6px;transition:.15s}
+  .drop.over{border-color:var(--accent);background:#1a1426;color:var(--accent2)}
+  .drop b{color:var(--text)}
+  .progress{display:none;margin:10px 0}
+  .progress .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+  .progress .fill{height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);transition:width .2s}
+  .progress .txt{font-size:13px;color:var(--muted);margin-top:6px}
+  .stats{color:var(--muted);font-size:13px;margin:14px 2px 10px}
+  .file{display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .badge{flex:0 0 46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;letter-spacing:.4px;color:#fff;background:#334155;text-transform:uppercase}
+  .badge.img{background:#0e7490}.badge.vid{background:#9d174d}.badge.aud{background:#6d28d9}
+  .badge.doc{background:#1d4ed8}.badge.zip{background:#92400e}.badge.pdf{background:#b91c1c}
+  .finfo{flex:1;min-width:0}
+  .fname{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fmeta{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .fbtns{display:flex;gap:6px;flex:0 0 auto}
+  .icon-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);
+    border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
+  .icon-btn.del{color:#fca5a5;border-color:#5b2323}
+  .empty{text-align:center;color:var(--muted);padding:38px 10px;font-size:15px}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{width:100%;max-width:380px}
+  .modal h3{margin:0 0 6px;font-size:18px}
+  .row-end{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:#1f2937;border:1px solid var(--line);color:var(--text);
+    padding:11px 18px;border-radius:99px;font-size:14px;z-index:20;display:none;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+</style>
 </head>
 <body>
-<p>Đang mở kho lưu trữ...<br><a href="https://script.google.com/macros/s/AKfycby4MbQ2I6Cp4N3AI9o06bnAQLLIDP1T1xK9N4oXafYVquuFtuvZnSd4nz-f3XwY07fo/exec?authuser=6">Bấm vào đây nếu không tự chuyển</a></p>
+<div class="wrap">
+
+  <!-- ===== ĐĂNG NHẬP ===== -->
+  <div id="loginView" class="login-wrap hidden">
+    <div class="card login-card">
+      <div class="logo">Me</div>
+      <div class="logo-sub">Kho lưu trữ cá nhân</div>
+      <label for="username">Tên đăng nhập</label>
+      <input type="text" id="username" value="admin" autocomplete="username" placeholder="admin">
+      <label for="password">Mật khẩu</label>
+      <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <div id="loginErr" class="err"></div>
+      <div style="height:16px"></div>
+      <button class="btn" id="loginBtn" onclick="doLogin()">Đăng nhập</button>
+    </div>
+  </div>
+
+  <!-- ===== KHO FILE ===== -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="brand"><span>Me</span> · Kho lưu trữ</div>
+        <div class="sub" id="helloTxt"></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" onclick="openPassModal()">Đổi mật khẩu</button>
+        <button class="btn ghost" onclick="doLogout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Tìm file..." oninput="debouncedList()">
+      <button class="btn ghost" onclick="listFiles()">↻ Làm mới</button>
+    </div>
+
+    <div class="drop" id="drop" onclick="document.getElementById('fileInput').click()">
+      <b>Kéo file vào đây</b> hoặc bấm để chọn<br>
+      <span style="font-size:13px">Chọn nhiều file cùng lúc · tối đa 50MB/file</span>
+    </div>
+    <input type="file" id="fileInput" multiple class="hidden" onchange="uploadPicked(this.files)">
+
+    <div class="progress" id="progress">
+      <div class="bar"><div class="fill" id="pfill"></div></div>
+      <div class="txt" id="ptxt"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div id="fileList"></div>
+  </div>
+</div>
+
+<!-- ===== ĐỔI MẬT KHẨU ===== -->
+<div id="passModal" class="modal hidden">
+  <div class="card">
+    <h3>Đổi mật khẩu</h3>
+    <div class="sub">Mật khẩu mới áp dụng ngay cho lần đăng nhập sau.</div>
+    <label for="oldPass">Mật khẩu hiện tại</label>
+    <input type="password" id="oldPass" autocomplete="current-password">
+    <label for="newPass">Mật khẩu mới (từ 6 ký tự)</label>
+    <input type="password" id="newPass" autocomplete="new-password">
+    <label for="newPass2">Nhập lại mật khẩu mới</label>
+    <input type="password" id="newPass2" autocomplete="new-password">
+    <div id="passErr" class="err"></div>
+    <div id="passOk" class="ok"></div>
+    <div class="row-end">
+      <button class="btn ghost" onclick="closePassModal()">Đóng</button>
+      <button class="btn" style="width:auto" onclick="doChangePass()">Lưu mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Frontend tĩnh (GitHub Pages) gọi backend API Apps Script bằng fetch.
+// Gửi POST dạng text/plain để tránh preflight CORS; server trả JSON.
+var API_URL = 'https://script.google.com/macros/s/AKfycby4MbQ2I6Cp4N3AI9o06bnAQLLIDP1T1xK9N4oXafYVquuFtuvZnSd4nz-f3XwY07fo/exec';
+var token = localStorage.getItem('me_token') || '';
+var filesCache = [];
+var searchTimer = null;
+
+// ---------- Gọi server ----------
+function api(action, payload){
+  payload = payload || {};
+  payload.action = action;
+  if (token) payload.token = token;
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var r;
+      try { r = JSON.parse(txt); } catch (e) { throw new Error('Máy chủ trả về dữ liệu lạ (' + res.status + ')'); }
+      if (r && r.ok) return r;
+      throw new Error((r && r.error) || ('Lỗi ' + res.status));
+    });
+  }).catch(function(e){
+    if (e instanceof Error) throw e;
+    throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+  });
+}
+
+// ---------- Hiển thị ----------
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 2600);
+}
+function showErr(id, msg){ var e = document.getElementById(id); e.textContent = msg; e.style.display = 'block'; }
+function hideErr(id){ document.getElementById(id).style.display = 'none'; }
+function showLogin(){
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('appView').classList.add('hidden');
+}
+function showApp(user){
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('helloTxt').textContent = 'Xin chào, ' + user;
+  listFiles();
+}
+
+// ---------- Phiên ----------
+function saveToken(t){
+  token = t;
+  localStorage.setItem('me_token', t);
+}
+function clearToken(){
+  token = '';
+  localStorage.removeItem('me_token');
+}
+
+// ---------- Đăng nhập / đăng xuất ----------
+async function doLogin(){
+  var btn = document.getElementById('loginBtn');
+  hideErr('loginErr');
+  var u = document.getElementById('username').value.trim();
+  var p = document.getElementById('password').value;
+  if (!u || !p) { showErr('loginErr', 'Nhập đủ tên đăng nhập và mật khẩu.'); return; }
+  btn.disabled = true; btn.textContent = 'Đang đăng nhập...';
+  try {
+    var r = await api('login', {username: u, password: p});
+    saveToken(r.token);
+    document.getElementById('password').value = '';
+    showApp(r.user);
+  } catch (e) { showErr('loginErr', e.message); }
+  btn.disabled = false; btn.textContent = 'Đăng nhập';
+}
+
+async function doLogout(){
+  try { await api('logout', {}); } catch (e) {}
+  clearToken();
+  showLogin();
+}
+
+// ---------- Định dạng ----------
+function fmtBytes(n){
+  if (!n) return '0 B';
+  var u = ['B','KB','MB','GB'];
+  var i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (n >= 100 ? Math.round(n) : n.toFixed(1)) + ' ' + u[i];
+}
+function fmtDate(ms){
+  return new Date(ms).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function extOf(name){
+  var m = name.match(/\.([A-Za-z0-9]{1,6})$/);
+  return m ? m[1].toLowerCase() : '';
+}
+function badgeClass(mime, ext){
+  if (mime.indexOf('image/') === 0) return 'img';
+  if (mime.indexOf('video/') === 0) return 'vid';
+  if (mime.indexOf('audio/') === 0) return 'aud';
+  if (ext === 'pdf') return 'pdf';
+  if (['doc','docx','xls','xlsx','ppt','pptx','txt'].indexOf(ext) >= 0) return 'doc';
+  if (['zip','rar','7z'].indexOf(ext) >= 0) return 'zip';
+  return '';
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---------- Danh sách file ----------
+async function listFiles(){
+  var q = document.getElementById('search').value || '';
+  try {
+    var r = await api('list', {q: q});
+    filesCache = r.files || [];
+    renderFiles();
+  } catch (e) {
+    if (String(e.message).indexOf('đăng nhập') >= 0) { clearToken(); showLogin(); }
+    else showToast(e.message);
+  }
+}
+function debouncedList(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(listFiles, 350);
+}
+function renderFiles(){
+  var box = document.getElementById('fileList');
+  var total = filesCache.reduce(function(a, f){ return a + (f.size || 0); }, 0);
+  document.getElementById('stats').textContent =
+    filesCache.length + ' file · tổng ' + fmtBytes(total);
+  if (!filesCache.length) {
+    box.innerHTML = '<div class="empty">Chưa có file nào.<br>Kéo file vào ô phía trên để upload.</div>';
+    return;
+  }
+  box.innerHTML = filesCache.map(function(f){
+    var ext = extOf(f.name);
+    return '<div class="file">' +
+      '<div class="badge ' + badgeClass(f.mimeType, ext) + '">' + esc(ext ? ext.slice(0,4) : 'FILE') + '</div>' +
+      '<div class="finfo"><div class="fname">' + esc(f.name) + '</div>' +
+      '<div class="fmeta">' + fmtBytes(f.size) + ' · ' + fmtDate(f.modified) + '</div></div>' +
+      '<div class="fbtns">' +
+      '<button class="icon-btn" onclick="downloadFile(\'' + f.id + '\')">Tải</button>' +
+      '<button class="icon-btn" onclick="renameFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Đổi tên</button>' +
+      '<button class="icon-btn del" onclick="deleteFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Xóa</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+// ---------- Upload ----------
+function fileToB64(file){
+  return new Promise(function(resolve, reject){
+    var rd = new FileReader();
+    rd.onload = function(){ resolve(String(rd.result).split(',')[1] || ''); };
+    rd.onerror = function(){ reject(new Error('Không đọc được file ' + file.name)); };
+    rd.readAsDataURL(file);
+  });
+}
+
+async function uploadPicked(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if (!files.length) return;
+  var prog = document.getElementById('progress');
+  var fill = document.getElementById('pfill');
+  var txt = document.getElementById('ptxt');
+  prog.style.display = 'block';
+  var done = 0, failed = 0;
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    txt.textContent = 'Đang upload ' + (i+1) + '/' + files.length + ': ' + f.name;
+    fill.style.width = Math.round((i / files.length) * 100) + '%';
+    if (f.size > 50*1024*1024) { failed++; showToast('File ' + f.name + ' vượt quá 50MB.'); continue; }
+    try {
+      var b64 = await fileToB64(f);
+      await api('upload', {name: f.name, mimeType: f.type || 'application/octet-stream', data: b64});
+      done++;
+    } catch (e) { failed++; showToast('Lỗi upload ' + f.name + ': ' + e.message); }
+  }
+  fill.style.width = '100%';
+  txt.textContent = 'Xong: ' + done + ' file lên thành công' + (failed ? ' · ' + failed + ' file lỗi' : '');
+  setTimeout(function(){ prog.style.display = 'none'; fill.style.width = '0%'; }, 2500);
+  document.getElementById('fileInput').value = '';
+  listFiles();
+}
+
+// ---------- Tải / đổi tên / xóa ----------
+async function downloadFile(id){
+  showToast('Đang chuẩn bị file...');
+  try {
+    var r = await api('download', {id: id});
+    var bin = atob(r.data);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], {type: r.mimeType});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = r.name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  } catch (e) { showToast(e.message); }
+}
+
+async function renameFile(id, oldName){
+  var name = prompt('Đổi tên file:', oldName);
+  if (!name || name === oldName) return;
+  try {
+    await api('rename', {id: id, name: name});
+    showToast('Đã đổi tên.');
+    listFiles();
+  } catch (e) { showToast(e.message); }
+}
+
+async function deleteFile(id, name){
+  if (!confirm('Xóa file "' + name + '"? (đưa vào thùng rác Drive)')) return;
+  try {
+    await api('delete', {id: id});
+    showToast('Đã xóa.');
+    listFiles();
+  } catch (e) { showToast(e.message); }
+}
+
+// ---------- Đổi mật khẩu ----------
+function openPassModal(){
+  document.getElementById('passModal').classList.remove('hidden');
+  hideErr('passErr');
+  document.getElementById('passOk').style.display = 'none';
+  document.getElementById('oldPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('newPass2').value = '';
+}
+function closePassModal(){ document.getElementById('passModal').classList.add('hidden'); }
+
+async function doChangePass(){
+  hideErr('passErr');
+  document.getElementById('passOk').style.display = 'none';
+  var oldP = document.getElementById('oldPass').value;
+  var newP = document.getElementById('newPass').value;
+  var newP2 = document.getElementById('newPass2').value;
+  if (newP !== newP2) { showErr('passErr', 'Mật khẩu mới nhập lại không khớp.'); return; }
+  if (newP.length < 6) { showErr('passErr', 'Mật khẩu mới phải từ 6 ký tự trở lên.'); return; }
+  try {
+    await api('changePassword', {oldPassword: oldP, newPassword: newP});
+    document.getElementById('passOk').textContent = 'Đã đổi mật khẩu. Lần sau đăng nhập bằng mật khẩu mới.';
+    document.getElementById('passOk').style.display = 'block';
+    setTimeout(closePassModal, 1800);
+  } catch (e) { showErr('passErr', e.message); }
+}
+
+// ---------- Kéo-thả ----------
+(function(){
+  var drop = document.getElementById('drop');
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function(e){
+    if (e.dataTransfer && e.dataTransfer.files.length) uploadPicked(e.dataTransfer.files);
+  });
+})();
+
+// ---------- Khởi động: kiểm tra phiên ----------
+(async function(){
+  if (token) {
+    try {
+      var r = await api('check', {});
+      showApp(r.user);
+      return;
+    } catch (e) { clearToken(); }
+  }
+  showLogin();
+})();
+</script>
 </body>
 </html>
