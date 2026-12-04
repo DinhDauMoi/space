@@ -71,8 +71,23 @@
   .icon-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);
     border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
   .icon-btn.del{color:#fca5a5;border-color:#5b2323}
+  /* menu ⋮ của từng file */
+  .menu{position:relative}
+  .menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--card2);
+    border:1px solid var(--line);border-radius:12px;min-width:160px;z-index:40;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden}
+  .menu-pop button{display:block;width:100%;text-align:left;background:none;border:0;
+    color:var(--text);padding:11px 14px;font-size:14px;cursor:pointer}
+  .menu-pop button:active{background:#2a3140}
+  .menu-pop button.del{color:#fca5a5}
   .empty{text-align:center;color:var(--muted);padding:38px 10px;font-size:15px}
   .hidden{display:none!important}
+  /* Màn hình hẹp (điện thoại): gọn lề, nút ⋮ vừa tay */
+  @media (max-width:600px){
+    .wrap{padding:16px 10px 50px}
+    .icon-btn{padding:8px 12px;font-size:15px}
+    .toolbar input[type=search]{min-width:0}
+  }
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
   .modal .card{width:100%;max-width:380px}
   .modal h3{margin:0 0 6px;font-size:18px}
@@ -321,19 +336,38 @@ function renderFiles(){
   }
   box.innerHTML = filesCache.map(function(f, i){
     var ext = extOf(f.name);
-    var btns = '';
-    if (isImageFile(f)) btns += '<button class="icon-btn" onclick="viewImage(' + i + ')">Xem</button>';
-    if (isPrintableFile(f)) btns += '<button class="icon-btn" onclick="printFile(' + i + ')">In</button>';
+    // Nút Tải để ngoài (xài nhiều nhất, bấm 1 phát là tải);
+    // còn lại nhét vào menu ⋮ cho gọn.
+    var items = '';
+    if (isImageFile(f)) items += '<button onclick="viewImage(' + i + ')">Xem</button>';
+    if (isPrintableFile(f)) items += '<button onclick="printFile(' + i + ')">In</button>';
+    items += '<button onclick="renameFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Đổi tên</button>' +
+      '<button class="del" onclick="deleteFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Xóa</button>';
     return '<div class="file">' +
       '<div class="badge ' + badgeClass(f.mimeType, ext) + '">' + esc(ext ? ext.slice(0,4) : 'FILE') + '</div>' +
       '<div class="finfo"><div class="fname">' + esc(f.name) + '</div>' +
       '<div class="fmeta">' + fmtBytes(f.size) + ' · ' + fmtDate(f.modified) + '</div></div>' +
-      '<div class="fbtns">' + btns +
+      '<div class="fbtns">' +
       '<button class="icon-btn" onclick="downloadFile(\'' + f.id + '\')">Tải</button>' +
-      '<button class="icon-btn" onclick="renameFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Đổi tên</button>' +
-      '<button class="icon-btn del" onclick="deleteFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Xóa</button>' +
-      '</div></div>';
+      '<div class="menu">' +
+      '<button class="icon-btn" onclick="toggleMenu(' + i + ', event)">⋮</button>' +
+      '<div class="menu-pop hidden" id="menu-' + i + '">' + items + '</div>' +
+      '</div></div></div>';
   }).join('');
+}
+
+// ---------- Menu ⋮ của từng file ----------
+function toggleMenu(i, ev){
+  ev.stopPropagation();
+  var pop = document.getElementById('menu-' + i);
+  if (!pop) return;
+  var wasHidden = pop.classList.contains('hidden');
+  closeAllMenus();
+  if (wasHidden) pop.classList.remove('hidden');
+}
+function closeAllMenus(){
+  var pops = document.querySelectorAll('.menu-pop');
+  for (var k = 0; k < pops.length; k++) pops[k].classList.add('hidden');
 }
 
 // ---------- Upload ----------
@@ -565,10 +599,11 @@ window.addEventListener('paste', function(e){
   uploadPicked(files);
 });
 
-// Esc đóng trình xem ảnh.
+// Esc đóng trình xem ảnh + menu. Bấm ra ngoài thì đóng menu.
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'Escape') { closeViewer(); closeAllMenus(); }
 });
+document.addEventListener('click', function(){ closeAllMenus(); });
 
 // ---------- Khởi động: kiểm tra phiên ----------
 (async function(){
