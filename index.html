@@ -81,6 +81,13 @@
     background:#1f2937;border:1px solid var(--line);color:var(--text);
     padding:11px 18px;border-radius:99px;font-size:14px;z-index:20;display:none;
     box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+  /* xem ảnh */
+  .viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:16px;z-index:30}
+  .viewer img{max-width:94vw;max-height:80vh;object-fit:contain;border-radius:12px;background:#000}
+  .viewer .loading{color:var(--muted);font-size:15px;padding:40px 0}
+  .vbar{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .vname{color:var(--muted);font-size:13px;max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -121,7 +128,7 @@
 
     <div class="drop" id="drop" onclick="document.getElementById('fileInput').click()">
       <b>Kéo file vào đây</b> hoặc bấm để chọn<br>
-      <span style="font-size:13px">Chọn nhiều file cùng lúc · tối đa 50MB/file</span>
+      <span style="font-size:13px">Chọn nhiều file cùng lúc · tối đa 50MB/file · hoặc Ctrl+V để dán ảnh/file</span>
     </div>
     <input type="file" id="fileInput" multiple class="hidden" onchange="uploadPicked(this.files)">
 
@@ -152,6 +159,17 @@
       <button class="btn ghost" onclick="closePassModal()">Đóng</button>
       <button class="btn" style="width:auto" onclick="doChangePass()">Lưu mật khẩu</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== XEM ẢNH ===== -->
+<div id="viewer" class="viewer hidden" onclick="if(event.target===this)closeViewer()">
+  <div id="viewerLoading" class="loading">Đang tải ảnh...</div>
+  <img id="viewerImg" class="hidden" alt="">
+  <div class="vbar">
+    <span class="vname" id="viewerName"></span>
+    <button class="btn ghost" onclick="printViewed()">In</button>
+    <button class="btn ghost" onclick="closeViewer()">Đóng</button>
   </div>
 </div>
 
@@ -266,6 +284,15 @@ function badgeClass(mime, ext){
 function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function isImageFile(f){ return !!(f.mimeType && f.mimeType.indexOf('image/') === 0); }
+// In được: ảnh, PDF, và file Google (Docs/Sheets/Slides — backend export ra PDF khi tải).
+function isPrintableFile(f){
+  if (!f.mimeType) return false;
+  if (f.mimeType.indexOf('image/') === 0) return true;
+  if (f.mimeType === 'application/pdf') return true;
+  if (f.mimeType.indexOf('application/vnd.google-apps.') === 0) return true;
+  return false;
+}
 
 // ---------- Danh sách file ----------
 async function listFiles(){
@@ -292,13 +319,16 @@ function renderFiles(){
     box.innerHTML = '<div class="empty">Chưa có file nào.<br>Kéo file vào ô phía trên để upload.</div>';
     return;
   }
-  box.innerHTML = filesCache.map(function(f){
+  box.innerHTML = filesCache.map(function(f, i){
     var ext = extOf(f.name);
+    var btns = '';
+    if (isImageFile(f)) btns += '<button class="icon-btn" onclick="viewImage(' + i + ')">Xem</button>';
+    if (isPrintableFile(f)) btns += '<button class="icon-btn" onclick="printFile(' + i + ')">In</button>';
     return '<div class="file">' +
       '<div class="badge ' + badgeClass(f.mimeType, ext) + '">' + esc(ext ? ext.slice(0,4) : 'FILE') + '</div>' +
       '<div class="finfo"><div class="fname">' + esc(f.name) + '</div>' +
       '<div class="fmeta">' + fmtBytes(f.size) + ' · ' + fmtDate(f.modified) + '</div></div>' +
-      '<div class="fbtns">' +
+      '<div class="fbtns">' + btns +
       '<button class="icon-btn" onclick="downloadFile(\'' + f.id + '\')">Tải</button>' +
       '<button class="icon-btn" onclick="renameFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Đổi tên</button>' +
       '<button class="icon-btn del" onclick="deleteFile(\'' + f.id + '\',\'' + esc(f.name).replace(/'/g,"\\'") + '\')">Xóa</button>' +
@@ -343,16 +373,21 @@ async function uploadPicked(fileList){
 }
 
 // ---------- Tải / đổi tên / xóa ----------
+// Tải nội dung file từ server về dạng Blob (dùng chung cho Tải / Xem / In).
+async function fetchFileBlob(id){
+  var r = await api('download', {id: id});
+  var bin = atob(r.data);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return {blob: new Blob([bytes], {type: r.mimeType}), name: r.name, mimeType: r.mimeType};
+}
+
 async function downloadFile(id){
   showToast('Đang chuẩn bị file...');
   try {
-    var r = await api('download', {id: id});
-    var bin = atob(r.data);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var blob = new Blob([bytes], {type: r.mimeType});
+    var r = await fetchFileBlob(id);
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(r.blob);
     a.download = r.name;
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -376,6 +411,86 @@ async function deleteFile(id, name){
     showToast('Đã xóa.');
     listFiles();
   } catch (e) { showToast(e.message); }
+}
+
+// ---------- Xem ảnh trực tiếp ----------
+var viewerIndex = -1;
+async function viewImage(i){
+  var f = filesCache[i];
+  if (!f) return;
+  viewerIndex = i;
+  var v = document.getElementById('viewer');
+  var img = document.getElementById('viewerImg');
+  var ld = document.getElementById('viewerLoading');
+  v.classList.remove('hidden');
+  img.classList.add('hidden');
+  ld.classList.remove('hidden');
+  ld.textContent = 'Đang tải ảnh...';
+  document.getElementById('viewerName').textContent = f.name;
+  try {
+    var r = await fetchFileBlob(f.id);
+    var url = URL.createObjectURL(r.blob);
+    if (img.dataset.blobUrl) URL.revokeObjectURL(img.dataset.blobUrl);
+    img.dataset.blobUrl = url;
+    img.onload = function(){ ld.classList.add('hidden'); img.classList.remove('hidden'); };
+    img.onerror = function(){ ld.textContent = 'Không xem được ảnh này.'; };
+    img.src = url;
+  } catch (e) { ld.textContent = e.message; }
+}
+function closeViewer(){
+  var v = document.getElementById('viewer');
+  var img = document.getElementById('viewerImg');
+  if (img.dataset.blobUrl) { URL.revokeObjectURL(img.dataset.blobUrl); img.dataset.blobUrl = ''; }
+  img.removeAttribute('src');
+  v.classList.add('hidden');
+  viewerIndex = -1;
+}
+function printViewed(){
+  var img = document.getElementById('viewerImg');
+  var f = filesCache[viewerIndex];
+  if (!f || !img.src) return;
+  printBlobUrl(img.src, f.mimeType);
+}
+
+// ---------- In trực tiếp (không cần tải về) ----------
+async function printFile(i){
+  var f = filesCache[i];
+  if (!f) return;
+  showToast('Đang chuẩn bị in...');
+  try {
+    var r = await fetchFileBlob(f.id);
+    printBlobUrl(URL.createObjectURL(r.blob), r.mimeType);
+  } catch (e) { showToast(e.message); }
+}
+// In qua iframe ẩn: ảnh thì vẽ vào trang in, PDF thì mở trình xem PDF rồi in.
+function printBlobUrl(url, mimeType){
+  var old = document.getElementById('printFrame');
+  if (old) old.remove();
+  var fr = document.createElement('iframe');
+  fr.id = 'printFrame';
+  fr.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px;top:0;';
+  document.body.appendChild(fr);
+  var done = false;
+  function doPrint(){
+    if (done) return;
+    done = true;
+    try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+    catch (e) { showToast('Không in được: ' + e.message); }
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+  }
+  if (mimeType && mimeType.indexOf('image/') === 0) {
+    var doc = fr.contentDocument || fr.contentWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>In ảnh</title>' +
+      '<style>html,body{margin:0;padding:0;text-align:center}img{max-width:100%;max-height:100vh;object-fit:contain}@page{margin:10mm}</style>' +
+      '</head><body><img src="' + url + '" onload="window.print()"></body></html>');
+    doc.close();
+    setTimeout(doPrint, 3000); // dự phòng nếu onload không chạy
+  } else {
+    fr.onload = function(){ setTimeout(doPrint, 400); };
+    fr.src = url;
+    setTimeout(doPrint, 5000); // dự phòng
+  }
 }
 
 // ---------- Đổi mật khẩu ----------
@@ -418,6 +533,42 @@ async function doChangePass(){
     if (e.dataTransfer && e.dataTransfer.files.length) uploadPicked(e.dataTransfer.files);
   });
 })();
+
+// ---------- Dán (Ctrl+V) ảnh/file từ clipboard ----------
+window.addEventListener('paste', function(e){
+  if (document.getElementById('appView').classList.contains('hidden')) return; // chưa đăng nhập thì thôi
+  var cd = e.clipboardData;
+  if (!cd) return;
+  var files = [];
+  if (cd.files && cd.files.length) {
+    files = Array.prototype.slice.call(cd.files);
+  } else if (cd.items) {
+    for (var i = 0; i < cd.items.length; i++) {
+      var it = cd.items[i];
+      if (it.kind === 'file') { var f = it.getAsFile(); if (f) files.push(f); }
+    }
+  }
+  if (!files.length) return; // chỉ có chữ thì để trình duyệt dán chữ bình thường
+  e.preventDefault();
+  // Ảnh chụp màn hình dán vào thường tên là "image.png" — đặt tên theo thời gian.
+  files = files.map(function(f, idx){
+    if (f.name && f.name !== 'image.png') return f;
+    var ext = (f.type && f.type.split('/')[1]) || 'png';
+    var d = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var nm = 'anh-paste-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' +
+      pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) +
+      (files.length > 1 ? '-' + (idx + 1) : '') + '.' + ext;
+    return new File([f], nm, {type: f.type});
+  });
+  showToast('Đã nhận ' + files.length + ' file từ clipboard, đang upload...');
+  uploadPicked(files);
+});
+
+// Esc đóng trình xem ảnh.
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeViewer();
+});
 
 // ---------- Khởi động: kiểm tra phiên ----------
 (async function(){
